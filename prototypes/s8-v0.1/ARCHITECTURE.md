@@ -1,6 +1,6 @@
 # S8 v0.1 — first functioning machine
 
-**Draft for isolated experiments.** The byte-level rules below are proposals for Phase 1 review. See [Phase 0 results](DEVLOG.md) for the tested subset.
+**ISA frozen 21 December 2026.** The instruction rules below define v0.1. Device layout, boot and timing remain drafts. See [Phase 0 results](DEVLOG.md) for the tested subset.
 
 ## Validated in Phase 0
 
@@ -15,7 +15,7 @@ On 20 December 2026 the [Swift prototype](S8.swift) reproduced the [recorded run
 
 Eight additional checks rejected an unknown opcode, truncation, bad destination, bad source, invalid taken target, ROM write and out-of-range store. An untaken JZ ignored the invalid target and the next fetch faulted beyond the image. Each stop preserved PC, registers, flags and RAM relative to the start of that attempt.
 
-## Candidate instruction rules
+## S8 v0.1 instruction set
 
 S8 and S8-T share four unsigned byte registers R0–R3, a 16-bit byte PC and two bits Z (zero) and C (carry or borrow). Numbers in code and tables are hexadecimal unless marked otherwise. Each space-separated field is one byte. Register fields d and s accept exactly 00–03. Immediate i accepts any byte. Absolute address a = lo + 256 × hi (decimal). No padding or alignment.
 
@@ -24,13 +24,19 @@ S8 and S8-T share four unsigned byte registers R0–R3, a 16-bit byte PC and two
 | 10 d i | LDI | Rd ← i | result = 0 | keep |
 | 11 d lo hi | LOAD | Rd ← byte at a | result = 0 | keep |
 | 12 s lo hi | STORE | byte at a ← Rs | keep | keep |
+| 13 d s lo hi | LOADX | Rd ← byte at a + Rs | result = 0 | keep |
+| 14 d s lo hi | STOREX | byte at a + Rs ← Rd | keep | keep |
 | 20 d s | ADD | Rd ← low byte of Rd + Rs | result = 0 | sum > FF |
 | 21 d s | SUB | Rd ← low byte of Rd − Rs | result = 0 | old Rd < old Rs |
+| 22 d i | TESTI | test Rd AND i without writing Rd | masked value = 0 | keep |
+| 23 d s | OR | Rd ← Rd OR Rs | result = 0 | keep |
 | 30 lo hi | JMP | PC ← a | keep | keep |
 | 31 lo hi | JZ | PC ← a if Z = 1 | keep | keep |
 | FF | HALT | enter Halted, retain PC | keep | keep |
 
-Read both operands before writing, including when d = s. S8 wraps modulo 256. S8-T faults on ADD carry or SUB borrow **before** updating any register or flag. No signed overflow test. SUB can test equality destructively on S8, but Rd < Rs traps on S8-T. No separate comparison, stack, indirect access or timer.
+Instruction length equals the number of byte fields in the first column. All other opcodes are reserved. LOADX and STOREX use an unsigned byte offset from register s. Compute the full sum before applying the same access rules as LOAD and STORE. A sum above FFFF faults DataAccess with the full attempted address, never wraps and never triggers Arithmetic. Address calculation leaves flags alone.
+
+Read both operands before writing, including when d = s. S8 wraps modulo 256. S8-T faults on ADD carry or SUB borrow **before** updating any register or flag. No signed overflow test. SUB can test equality destructively on S8, but Rd < Rs traps on S8-T. No dedicated comparison, shifts, stack or subroutine instructions.
 
 1. Fetch the opcode from loaded ROM or fault Fetch. All unlisted opcodes fault IllegalOpcode. Require the entire known instruction in loaded ROM or fault Truncated. Validate register bytes left to right or fault BadRegister.
 2. Check data access permissions or fault DataAccess. For a taken branch only, require a loaded ROM byte at a or fault BadTarget. Any loaded byte can be a target. Decode it on the next step. Check arithmetic as above or fault Arithmetic.
@@ -104,9 +110,9 @@ From reset, repeat the three instructions above. K8 is sampled before each fetch
 
 The second STORE lights (0,0) and (7,0). The third STORE clears them. Both CPUs should agree because the loop performs no arithmetic.
 
+See the [ISA validation results](../../docs/Cartridge-traces.md#freeze-validation) for executable boundary cases.
+
 ## Open Phase 1 questions
 
-- **ISA sufficiency.** Hand-trace Orbit polling with simultaneous buttons, Pixel Painter moving between framebuffer bytes and RAM boundaries, and Overflow Garden on both CPUs. Does each need masking, indexed addressing or a comparison that cannot trap? Add operations only for demonstrated needs. Leave stack and calls out unless a trace requires them.
-- **CPU edge cases.** Confirm carry preservation across LDI/LOAD, same-register arithmetic, fault priority for malformed instructions, branches into operand bytes and fall-through past FFFF. Add expected vectors before freezing these rules.
 - **Memory and devices.** Check the proposed image limit, ROM reads, mixed RAM and B-only layouts, K8 masks and D64 bit order against cartridge traces. Specify startup validation and device reset details.
 - **Timing and control.** Decide when input is sampled, whether a fault consumes a slot and whether any program needs a timer. Define pause, step and restart tests including live removal. Leave clock rates provisional until measured program runs.

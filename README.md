@@ -1,6 +1,6 @@
-# sandboxOS
+# SandboxOS
 
-sandboxOS is a native, offline macOS workbench for building a fictional 8-bit computer and exploring how hardware changes the way software runs.
+SandboxOS is a native, offline macOS workbench for building a fictional 8-bit computer and exploring how hardware changes the way software runs.
 
 ## The vision
 
