@@ -16,23 +16,17 @@ Each cartridge gives you a reason to change one part and run the same program ag
 
 ## Current progress
 
-The [Swift CPU prototype](prototypes/s8-v0.1/S8.swift) executes eight instructions. Its checks cover calculations, branching, reset, arithmetic on both processors, memory boundaries and invalid instructions. The [architecture draft](prototypes/s8-v0.1/ARCHITECTURE.md) describes the proposed full machine.
-
-The Swift package starts with the K8 controller's button layout. The [Orbit input trace](docs/Orbit-input.md) explores how to detect simultaneous presses. The next milestone is a running input-to-display loop. The macOS interface and playable cartridges are still ahead.
+The [v0.1 specification](docs/v0.1.md) is frozen. Standalone Swift probes verify the twelve instructions, memory map, scheduling and playground format. The native macOS app currently exposes the K8 controller bits. The production CPU, workbench and playable cartridges are still ahead.
 
 ## Run locally
 
-With Swift 6 installed, run these commands from the repository root.
+Open [SandboxOS.xcodeproj](SandboxOS.xcodeproj) in Xcode, select the SandboxOS scheme and My Mac, then press Command-R. Toggle Select and Up together to see 0x81. The app targets macOS 14 or later and links the local SandboxCore library.
 
-```sh
-swift test
-swift prototypes/s8-v0.1/S8.swift
-```
-
-The first command tests the core library. The second prints each instruction's address, register values, flags and memory writes before reporting the prototype checks.
+The project is included in the repository. If you change [project.yml](project.yml), regenerate it with `xcodegen generate`. See the [verification commands](docs/v0.1.md#reproduce-the-baseline) to run the standalone checks.
 
 ## Layout
 
+- [App](App) contains the native SwiftUI entry point.
 - [Sources/SandboxCore](Sources/SandboxCore) contains the UI-independent machine model.
 - [Tests/SandboxCoreTests](Tests/SandboxCoreTests) verifies the core library.
 - [prototypes](prototypes) keeps standalone experiments separate from the library.

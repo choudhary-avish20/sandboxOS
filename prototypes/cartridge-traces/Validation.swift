@@ -123,3 +123,21 @@ for model in [Model.wrap, .trap] {
     precondition(end.cpu.stop == "Fetch" && end.cpu.pc == 0)
     print("PASS", model.rawValue, "32768 steering, 2048 erase, 4096 draw, fault and CPU edge vectors")
 }
+
+// Independent single-attempt vectors for the four v0.1 extensions.
+for model in [Model.wrap, .trap] {
+    var p = PaintProbe(cpu: CPU(model, [
+        0x22,0,1, 0x23,0,1, 0x14,0,1,0xFF,0x40, 0x13,1,1,0xFF,0x40
+    ]))
+    p.cpu.r = [0x80,1,0,0]
+    p.cpu.c = true
+    p.step()
+    precondition(p.cpu.pc == 0x8003 && p.cpu.r[0] == 0x80 && p.cpu.z && p.cpu.c)
+    p.step()
+    precondition(p.cpu.pc == 0x8006 && p.cpu.r[0] == 0x81 && !p.cpu.z && p.cpu.c)
+    p.step()
+    precondition(p.cpu.pc == 0x800B && p.pixels[256] == 0x81 && !p.cpu.z && p.cpu.c)
+    p.step()
+    precondition(p.cpu.pc == 0x8010 && p.cpu.r[1] == 0x81 && !p.cpu.z && p.cpu.c)
+    print("PASS", model.rawValue, "TESTI, OR, STOREX and aliased LOADX hand trace")
+}

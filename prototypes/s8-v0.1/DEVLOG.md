@@ -71,3 +71,7 @@ PASS 4 roadmap cases, reset replay and 8 additional fault checks
 ## 21 December 2026 · Phase 0 complete
 
 The student confirmed completing the independent skills check over the past two days. The recorded run above remains the AI-assisted prototype run. Codex updated the roadmap and drafted the Phase 1 input-to-pixel hand trace. Device behavior has not been tested in Swift.
+
+## 21 December 2026 · Phase 1 complete
+
+Codex consolidated the [v0.1 specification](../../docs/v0.1.md), extended the four new opcode vectors and generated the native SwiftUI target with XcodeGen. Both Swift package tests, the playground checks and both CPU trace suites passed. Xcode 27.3 built the Debug app locally. macOS reported its 608 × 253 window on screen. UI automation timed out, so button behavior was checked at the model level only. Xcode also reported a CoreDevice and simulator version mismatch. Native macOS execution succeeded.

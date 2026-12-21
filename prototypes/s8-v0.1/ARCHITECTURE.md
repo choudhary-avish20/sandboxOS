@@ -1,12 +1,12 @@
 # S8 v0.1 — first functioning machine
 
-**ISA frozen 21 December 2026.** The instruction rules below define v0.1. The [MB-1 specification](../../docs/MB-1.md) defines memory, device interfaces and startup. The [scheduler contract](../../docs/Scheduling.md) defines timing and control. See [Phase 0 results](DEVLOG.md) for the tested subset.
+**[v0.1 baseline](../../docs/v0.1.md) frozen 21 December 2026.** The instruction rules below define v0.1. The [MB-1 specification](../../docs/MB-1.md) defines memory, device interfaces and startup. The [scheduler contract](../../docs/Scheduling.md) defines timing and control. See [Phase 0 results](DEVLOG.md) for the tested subset.
 
 The [playground format](../../docs/Playground.md) covers saved builds and construction history. The [cartridge encoding decision](../../docs/Cartridge-encoding.md) defines how bundled images will be authored.
 
 ## Validated in Phase 0
 
-On 20 December 2026 the [Swift prototype](S8.swift) reproduced the [recorded run](DEVLOG.md#recorded-run) exactly. It used RAM at `0000–00FF`, a separate read-only image at `8000` and no devices or clock. These results support retaining the following rules for Phase 1 review.
+On 20 December 2026 the [Swift prototype](S8.swift) reproduced the [recorded run](DEVLOG.md#recorded-run) exactly. It used RAM at `0000–00FF`, a separate read-only image at `8000` and no devices or clock. These results informed the frozen rules.
 
 | Evidence | Decision supported by the run |
 |---|---|
@@ -54,7 +54,7 @@ Follow the [execution contract](../../docs/Scheduling.md) for slot accounting, e
 
 ## Hand-calculated vectors
 
-These are expected results for the proposed machine. The [run log](DEVLOG.md) identifies the executed cases. Phase 0 used 00FF/0100 for the RAM boundary instead of 03FF/0400. The MB-1 fixture now executes the input-to-pixel example.
+These are expected results for v0.1. The [run log](DEVLOG.md) identifies the executed cases. Phase 0 used 00FF/0100 for the RAM boundary instead of 03FF/0400. The MB-1 fixture now executes the input-to-pixel example.
 
 Each row starts independently at 8000, Running, with reset values unless stated. Bytes shown are the entire image unless a suffix is specified. ZC lists Z first. Faults retain the starting PC and state.
 
@@ -73,6 +73,15 @@ Each row starts independently at 8000, Running, with reset values unless stated.
 | 11 00 00 | any | Truncated |
 | FE | any | IllegalOpcode |
 | FF | any | Halted, PC=8000 |
+
+For the four added operations, start with R0=80, R1=01, ZC=01 and PC=8000. Execute these rows in sequence on either CPU.
+
+| PC | Bytes | Result | ZC | Next PC |
+|---|---|---|---|---|
+| 8000 | 22 00 01 | TESTI leaves R0=80 | 11 | 8003 |
+| 8003 | 23 00 01 | OR sets R0=81 | 01 | 8006 |
+| 8006 | 14 00 01 FF 40 | STOREX writes 81 at 4100 | 01 | 800B |
+| 800B | 13 01 01 FF 40 | LOADX uses old R1=01, then sets R1=81 | 01 | 8010 |
 
 Run these images from reset on either CPU. Offsets below are absolute PCs.
 
