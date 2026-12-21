@@ -1,6 +1,6 @@
 # S8 v0.1 — first functioning machine
 
-**ISA frozen 21 December 2026.** The instruction rules below define v0.1. Device layout, boot and timing remain drafts. See [Phase 0 results](DEVLOG.md) for the tested subset.
+**ISA frozen 21 December 2026.** The instruction rules below define v0.1. The [MB-1 specification](../../docs/MB-1.md) defines memory, device interfaces and startup. The [scheduler contract](../../docs/Scheduling.md) defines timing and control. See [Phase 0 results](DEVLOG.md) for the tested subset.
 
 ## Validated in Phase 0
 
@@ -42,31 +42,17 @@ Read both operands before writing, including when d = s. S8 wraps modulo 256. S8
 2. Check data access permissions or fault DataAccess. For a taken branch only, require a loaded ROM byte at a or fault BadTarget. Any loaded byte can be a target. Decode it on the next step. Check arithmetic as above or fault Arithmetic.
 3. Commit once. Except for HALT and taken branches, advance PC by the encoded length, including an untaken JZ. Reduce PC modulo 65536. Falling off the image faults on the **next** fetch, leaving the last instruction committed.
 
-## Proposed full-machine map and boot
+## Motherboard and devices
 
-The charter fixes the hardware and live removal rules. The addresses, bit layout, image limit and clock-slot accounting below are proposals. Only the smaller Phase 0 configuration ran.
+The [MB-1 v0.1 specification](../../docs/MB-1.md) governs compatible ports, startup, memory ranges, K8 sampling, D64 pixels and powered hardware changes.
 
-| Inclusive range | Access | Contents |
-|---|---|---|
-| 0000–3FFF | read/write | Only the first N bytes exist. N is installed RAM in bytes. |
-| 4000–41FF | read/write | Dedicated MB-1 framebuffer |
-| 4200 | read | K8 button state |
-| 4201–7FFF | none | Unmapped |
-| 8000–FFFF | read/execute | CR1 raw cartridge bytes from 8000 through the actual image end |
+### Scheduling and recovery
 
-All holes and forbidden accesses fault. Populate RAM from A then B, skipping empty slots, with 1, 4 or 8 KiB per module. B alone starts at 0000. A 1 + 4 KiB pair ends at 13FF. Cartridge RAM recommendations never block boot.
-
-D64 displays 64 × 64 pixels from the top left, x increasing right and y down. Each row uses eight bytes. Pixel (x,y) uses address 0x4000 + 8y + floor(x/8), bit 7 − (x mod 8), one for lit. K8 bits 0 through 7 are Up, Down, Left, Right, A, B, Start, Select. Pressed bits combine by OR.
-
-- Start Off. Require MB-1, one compatible CPU and clock, at least one RAM module, D64, K8 and CR1 with a 1–32768 byte cartridge. Missing hardware or invalid size leaves power off. Decode on execution.
-- Power-on enters Running at 8000 with registers, Z, C, RAM, framebuffer, input latch and elapsed instruction count zeroed. Clear fault details. Restart performs power-off then checked power-on.
-- Each attempted instruction uses one clock slot, including HALT or a fault. Sample current buttons immediately before fetch. Pause suspends automatic slots. Step while paused attempts one Running instruction and stays paused. Speed scales virtual time. Clock rates remain provisional.
-- On fault enter Faulted, record cause, original PC, available instruction bytes and offending address or operand where applicable. Preserve pre-instruction registers, flags, PC and available memory. Halted and Faulted consume no further slots. Resume cannot clear either state. Power-off discards volatile state.
-- Even paused, removing installed RAM while powered faults immediately (RamRemoved), without another slot or remapping. Reconnection cannot resume execution. D64 disconnection only hides output. Writes continue and reconnect shows the current frame. Require power-off for other disconnections and cartridge changes.
+Follow the [execution contract](../../docs/Scheduling.md) for slot accounting, event ordering, manual steps, hardware events and recovery. Clock rates remain provisional until Orbit runs.
 
 ## Hand-calculated vectors
 
-These are expected results for the proposed machine. The [run log](DEVLOG.md) identifies the executed cases. Phase 0 used 00FF/0100 for the RAM boundary instead of 03FF/0400. The input-to-pixel example remains a paper exercise.
+These are expected results for the proposed machine. The [run log](DEVLOG.md) identifies the executed cases. Phase 0 used 00FF/0100 for the RAM boundary instead of 03FF/0400. The MB-1 fixture now executes the input-to-pixel example.
 
 Each row starts independently at 8000, Running, with reset values unless stated. Bytes shown are the entire image unless a suffix is specified. ZC lists Z first. Faults retain the starting PC and state.
 
@@ -111,8 +97,3 @@ From reset, repeat the three instructions above. K8 is sampled before each fetch
 The second STORE lights (0,0) and (7,0). The third STORE clears them. Both CPUs should agree because the loop performs no arithmetic.
 
 See the [ISA validation results](../../docs/Cartridge-traces.md#freeze-validation) for executable boundary cases.
-
-## Open Phase 1 questions
-
-- **Memory and devices.** Check the proposed image limit, ROM reads, mixed RAM and B-only layouts, K8 masks and D64 bit order against cartridge traces. Specify startup validation and device reset details.
-- **Timing and control.** Decide when input is sampled, whether a fault consumes a slot and whether any program needs a timer. Define pause, step and restart tests including live removal. Leave clock rates provisional until measured program runs.
