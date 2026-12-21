@@ -2,6 +2,8 @@
 
 **ISA frozen 21 December 2026.** The instruction rules below define v0.1. The [MB-1 specification](../../docs/MB-1.md) defines memory, device interfaces and startup. The [scheduler contract](../../docs/Scheduling.md) defines timing and control. See [Phase 0 results](DEVLOG.md) for the tested subset.
 
+The [playground format](../../docs/Playground.md) covers saved builds and construction history. The [cartridge encoding decision](../../docs/Cartridge-encoding.md) defines how bundled images will be authored.
+
 ## Validated in Phase 0
 
 On 20 December 2026 the [Swift prototype](S8.swift) reproduced the [recorded run](DEVLOG.md#recorded-run) exactly. It used RAM at `0000–00FF`, a separate read-only image at `8000` and no devices or clock. These results support retaining the following rules for Phase 1 review.
@@ -48,7 +50,7 @@ The [MB-1 v0.1 specification](../../docs/MB-1.md) governs compatible ports, star
 
 ### Scheduling and recovery
 
-Follow the [execution contract](../../docs/Scheduling.md) for slot accounting, event ordering, manual steps, hardware events and recovery. Clock rates remain provisional until Orbit runs.
+Follow the [execution contract](../../docs/Scheduling.md) for slot accounting, event ordering, manual steps, hardware events and recovery. Use the [prototype clock rates](../../docs/Scheduling.md#prototype-clock-choice) with C2 as the default until Orbit testing.
 
 ## Hand-calculated vectors
 

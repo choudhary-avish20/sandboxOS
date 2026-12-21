@@ -57,7 +57,7 @@ For M1K + M4K, B spans 0400–13FF. Reversing the modules moves the split to 100
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Mask | 01 | 02 | 04 | 08 | 10 | 20 | 40 | 80 |
 
-**Clock.** Either CPU accepts all three clock models. The clock controls instruction throughput per virtual second. Playground speed scales virtual time separately. No guest timer register or interrupt is exposed in v0.1. C1/C2/C4 trial rates of 500/1000/2000 remain provisional until Orbit measurements. See the [scheduler and measured prototype latencies](Scheduling.md).
+**Clock.** Either CPU accepts all three clock models. The clock controls instruction throughput per virtual second. Playground speed scales virtual time separately. No guest timer register or interrupt is exposed in v0.1. Prototype rates are 500 (C1), 1,000 (C2, default) and 2,000 (C4) instructions per virtual second. Revisit them after measuring Orbit. See the [scheduler and measured prototype latencies](Scheduling.md).
 
 ## Powered changes
 

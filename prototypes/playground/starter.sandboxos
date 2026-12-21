@@ -1,0 +1,19 @@
+{
+  "formatVersion": 1,
+  "build": {
+    "parts": [
+      {"id":"board","model":"MB-1","x":0,"y":0},
+      {"id":"cpu","model":"S8","x":-240,"y":-140},
+      {"id":"ram","model":"M4K","x":-240,"y":0},
+      {"id":"clock","model":"C2","x":-240,"y":140},
+      {"id":"screen","model":"D64","x":260,"y":-140},
+      {"id":"keys","model":"K8","x":260,"y":0},
+      {"id":"reader","model":"CR1","x":260,"y":140}
+    ],
+    "connections": {
+      "cpu":"cpu", "ramA":"ram", "clock":"clock",
+      "video":"screen", "input":"keys", "reader":"reader"
+    }
+  },
+  "viewport": {"centerX":0,"centerY":0,"zoom":1}
+}

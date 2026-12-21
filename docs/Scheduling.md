@@ -37,7 +37,7 @@ Pause and speed belong to the playground and survive power changes. Machine stat
 
 ## Prototype clock choice
 
-Use C2 at 1× as the default. Retain C1 for slower observation and C4 for the responsiveness comparison. The following values measure virtual delay from a held Up press to the first changed framebuffer byte. The S8 probe uses M4K in A, samples K8, writes the sample to D64, copies 30 RAM bytes to D64, saves the sample and jumps back. Each loop costs 64 instructions. Each of the 64 slot boundaries was tested as a press time with equal weight.
+The prototype uses C1 at 500, C2 at 1,000 and C4 at 2,000 instructions per virtual second. Start on C2 at 1×. Retain C1 for slower observation and C4 for the responsiveness comparison. The following values measure virtual delay from a held Up press to the first changed framebuffer byte. The S8 probe uses M4K in A, samples K8, writes the sample to D64, copies 30 RAM bytes to D64, saves the sample and jumps back. Each loop costs 64 instructions. Each of the 64 slot boundaries was tested as a press time with equal weight.
 
 | Clock | Instructions per virtual second | Poll interval | Minimum | Mean | Maximum |
 | --- | ---: | ---: | ---: | ---: | ---: |

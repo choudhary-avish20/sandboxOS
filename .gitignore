@@ -16,3 +16,18 @@ xcuserdata/
 /SandboxOS-PROJECT-CHARTER.md
 /SandboxOS-ROADMAP.md
 /SandboxOS-DECISIONS.md
+
+# Local environment and private signing material
+.env
+.env.*
+!.env.example
+!.env.sample
+Secrets.xcconfig
+*.local.xcconfig
+*.p12
+*.p8
+*.pfx
+*.key
+*.mobileprovision
+*.provisionprofile
+*.keychain-db
