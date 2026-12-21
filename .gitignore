@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+._*
+
+# SwiftPM and Xcode
+.build/
+.swiftpm/xcode/
+DerivedData/
+build/
+xcuserdata/
+*.xcuserstate
+*.xcresult
+*.xcarchive
+
+# Local planning records
+/SandboxOS-PROJECT-CHARTER.md
+/SandboxOS-ROADMAP.md
+/SandboxOS-DECISIONS.md
