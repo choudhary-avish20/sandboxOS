@@ -7,7 +7,7 @@ public enum BusFault: Error, Equatable {
 /// MB-1 byte bus. Int preserves the full effective address until validation.
 public struct MemoryBus: Equatable, Sendable {
     public private(set) var ram: [UInt8]
-    public private(set) var framebuffer = [UInt8](repeating: 0, count: 512)
+    public private(set) var framebuffer = [UInt8](repeating: 0, count: D64Frame.byteCount)
     public private(set) var input = K8Buttons()
     public let rom: [UInt8]
 
@@ -36,7 +36,7 @@ public struct MemoryBus: Equatable, Sendable {
     public func read(_ address: Int) throws(BusFault) -> UInt8 {
         switch address {
         case ram.indices: return ram[address]
-        case 0x4000...0x41FF: return framebuffer[address - 0x4000]
+        case D64Frame.addresses: return framebuffer[address - D64Frame.addresses.lowerBound]
         case 0x4200: return input.rawValue
         default:
             guard containsROM(address) else { throw .dataAccess(address) }
@@ -47,7 +47,7 @@ public struct MemoryBus: Equatable, Sendable {
     mutating func write(_ value: UInt8, at address: Int) throws(BusFault) {
         switch address {
         case ram.indices: ram[address] = value
-        case 0x4000...0x41FF: framebuffer[address - 0x4000] = value
+        case D64Frame.addresses: framebuffer[address - D64Frame.addresses.lowerBound] = value
         default: throw .dataAccess(address)
         }
     }

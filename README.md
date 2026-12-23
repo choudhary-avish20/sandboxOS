@@ -16,7 +16,7 @@ Each cartridge gives you a reason to change one part and run the same program ag
 
 ## Current progress
 
-The [v0.1 specification](docs/v0.1.md) is frozen. Standalone Swift probes verify the twelve instructions, memory map, scheduling and playground format. The native macOS app currently exposes the K8 controller bits. SandboxCore now loads cartridges, validates the connected hardware, resets the machine and enforces memory permissions. Both processors execute all 12 opcodes headlessly. The [execution controller](Sources/SandboxCore/Execution.swift) supports single steps and bounded instruction traces.
+The [v0.1 specification](docs/v0.1.md) is frozen. Standalone Swift probes verify the twelve instructions, memory map, scheduling and playground format. The native macOS app currently exposes the K8 controller bits. SandboxCore now loads cartridges, validates the connected hardware, resets the machine and enforces memory permissions. Both processors execute all 12 opcodes headlessly. The [execution controller](Sources/SandboxCore/Execution.swift) supports single steps and bounded instruction traces. Guest programs can read K8 at `0x4200` and draw into the 64 × 64 display. The [D64 snapshot](Sources/SandboxCore/D64Frame.swift) exposes packed bytes and individual pixels for the upcoming native renderer.
 
 ## Run locally
 
