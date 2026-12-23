@@ -18,18 +18,20 @@ Swift already supplies typed operands, constants, loops for generating tables an
 
 ## Golden example
 
-The [Garden probe](../prototypes/cartridge-traces/Probes.swift) gives a concrete acceptance test. The following is proposed Swift syntax.
+The [Garden probe](../prototypes/cartridge-traces/Probes.swift) gives a concrete acceptance test. The [Swift helper](../Sources/SandboxCore/CartridgeEncoder.swift) produces the reference bytes below.
 
 ```swift
+var rom = CartridgeEncoder()
 rom.ldi(.r0, 0xFE)
 rom.ldi(.r1, 1)
-rom.label("grow")
+try rom.label("grow")
 rom.add(.r0, .r1)
-rom.store(.r0, 0x0000)
-rom.jz("done")
-rom.jmp("grow")
-rom.label("done")
+rom.store(.r0, .literal(0x0000))
+rom.jz(.label("done"))
+rom.jmp(.label("grow"))
+try rom.label("done")
 rom.halt()
+let bytes = try rom.image()
 ```
 
 The 20-byte output must resolve grow to 8006 and done to 8013.
