@@ -53,7 +53,7 @@ import Testing
         #expect(initial.ram == [UInt8](repeating: 0, count: 4096))
         #expect(initial.framebuffer == [UInt8](repeating: 0, count: 512))
         #expect(initial.input.isEmpty)
-        for state in [Machine.State.running, .halted, .faulted(.fetch(0x8004))] {
+        for state in [Machine.State.running, .halted, .faulted(ExecutionFault(pc: 0x8004, bytes: [], reason: .bus(.fetch(0x8004))))] {
             machine.cpu.r0 = 9
             machine.cpu.pc = 0x8003
             machine.cpu.carry = true

@@ -48,7 +48,7 @@ public enum MachineError: Error, Equatable {
 
 public struct Machine: Sendable {
     public enum State: Equatable, Sendable {
-        case off, running, halted, faulted(BusFault)
+        case off, running, halted, faulted(ExecutionFault)
     }
 
     public let configuration: MachineConfiguration
